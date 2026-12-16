@@ -1,0 +1,74 @@
+/* Shared rules for Bricks canvas and frontend. */
+.site-view #cookie-options .check {
+  grid-template-columns:22px minmax(0,1fr);
+  gap:10px; align-items:center; margin:0;
+}
+.site-view #cookie-options .check label {
+  margin:0; min-height:32px; color:var(--green); opacity:1;
+  line-height:1.4; font-weight:620; font-size:1rem;
+}
+.site-view #cookie-options .check [type="checkbox"],
+.site-view #lead-form .options-wrapper input[type="checkbox"] {
+  display:inline-grid; place-items:center; box-sizing:border-box; padding:0; margin:0;
+  width:22px; min-width:22px; height:22px; min-height:22px; opacity:1; align-self:center;
+  border:1px solid #7c897f; border-radius:4px; background:#fff; color:var(--accent);
+}
+.site-view #cookie-options .check [type="checkbox"]:disabled,
+.site-view #cookie-options .check [type="checkbox"]:disabled + label {cursor:default}
+.site-view #cookie-options .cookie-option {padding:9px 0 14px; margin:0}
+.site-view #cookie-options .cookie-option p {margin:1px 0 0 32px; line-height:1.45}
+.site-view #cookie-options {margin:0; gap:0}
+.site-view #cookie-options .cookie-dialog-buttons {margin:18px 0 6px; gap:8px}
+.site-view #cookie-options .cookie-dialog-buttons .button {margin:0;justify-content:center}
+.site-view #cookie-options > .text-button {margin:0;white-space:normal;text-align:left}
+.site-view #docs[data-document="cookies"] #doc-text {display:none}
+.site-view #docs .doc-heading {align-items:center}
+.site-view #docs #close-doc {display:grid;place-items:center;line-height:1}
+@media(max-width:630px) {
+  .site-view #cookie-options .cookie-dialog-buttons {display:grid;grid-template-columns:1fr}
+  .site-view #cookie-options .cookie-dialog-buttons .button {width:100%;white-space:normal}
+  .site-view #cookie-options .cookie-break {display:none}
+}
+.site-view #lead-form .form-group > label {line-height:1.58;margin:0 0 7px}
+.site-view #lead-form .options-wrapper li {align-items:center}
+.site-view #lead-form .options-wrapper li :is(.agreement-link,label:not(.op-screen-reader-text)) {
+  min-height:42px; margin:0; padding:9px 0; display:flex; align-items:center;
+  line-height:1.4; font-size:.94rem; font-weight:600; color:var(--green);
+}
+.site-view #lead-form fieldset + fieldset {margin-top:-8px}
+.site-view #lead-form select {padding-inline:13px 40px}
+@media(min-width:801px) and (max-height:790px) {
+  .site-view #lead-form .form-group > label {margin-bottom:3px}
+}
+.site-view .header#top {transition:none}
+body.admin-bar .site-view .header#top {top:var(--wp-admin--admin-bar--height,32px)}
+@media(max-width:600px) {
+  body.admin-bar .site-view .header#top {top:0}
+}
+@media(max-width:950px) {
+  .site-view .header #main-nav > .brx-nav-nested-items,
+  .site-view .header #main-nav.brx-open > .brx-nav-nested-items {
+    transition:none; animation:none; clip-path:none;
+  }
+  .site-view .header #main-nav.brx-open > .brx-nav-nested-items {
+    opacity:1; visibility:visible; transform:translateX(-50%);
+    max-height:calc(100dvh - var(--nav-height,64px) - var(--notice,0px) - var(--wp-admin--admin-bar--height,0px));
+  }
+}
+.bricks-draggable-root .site-view #docs:has(#cookie-options:is(.is-active-element,:has(.is-active-element))) {
+  position:fixed; inset:0; margin:auto; width:min(calc(100% - 24px),650px);
+  padding:0; height:fit-content; max-height:85dvh; z-index:40;
+  display:grid!important; grid-template-rows:auto minmax(0,1fr); background:var(--white);
+}
+.bricks-draggable-root .site-view #docs:has(#cookie-options:is(.is-active-element,:has(.is-active-element))) #doc-text {display:none}
+.bricks-draggable-root .site-view #cookie-options {padding:0;background:transparent}
+.bricks-draggable-root .site-view #cookie-options .check [data-op-tag="input"][checked]::after {
+  content:""; width:7px; height:11px; border:solid currentColor;
+  border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg);
+}
+.bricks-draggable-root .site-view #cookie-banner:is(.is-active-element,:has(.is-active-element)) {
+  position:fixed; inset:auto 0 0; padding:0; z-index:35;
+}
+@media(forced-colors:active) {
+  .site-view #cookie-options input[type="checkbox"],.site-view #lead-form input[type="checkbox"] {appearance:auto}
+}

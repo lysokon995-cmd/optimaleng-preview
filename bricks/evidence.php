@@ -113,7 +113,7 @@ function save_choice() {
         if (!record('settings',$ref)) wp_send_json_error(null,503);
         wp_send_json_success();
     }
-    $modes=['essential'=>'essential','analytics'=>'analytics','save_on'=>'analytics','save_off'=>'essential'];
+    $modes=['decline'=>'essential','essential'=>'essential','analytics'=>'analytics','save_on'=>'analytics','save_off'=>'essential'];
     if (!isset($modes[$value])) wp_send_json_error(null,400);
     $pref = $modes[$value].'-'.revision();
     archive_copy();
@@ -217,7 +217,7 @@ function admin() {
     echo '<div class="wrap"><h1>Заявки и согласия</h1><p><a href="'.esc_url($url).'">Заявки</a> · <a href="'.esc_url($url.'&events=1').'">Посещения и выбор cookie</a> · <a href="'.esc_url($url.'&events=1&clicks=1').'">История кликов</a></p>';
     echo '<p>Время московское. Отметки фиксируются при получении формы. Код относится к открытию страницы, а не к личности посетителя. Передача письма почтовой службе не подтверждает доставку в ящик.</p>';
     if ($mode) echo '<p>История кликов включает ключевые действия после разрешения локальной статистики. Нажмите на код открытия для просмотра событий одного посещения.</p>';
-    $labels=CLICKS+['settings'=>'Настроить cookie','save_on'=>'Сохранено со статистикой','save_off'=>'Сохранено без статистики','view'=>'Открытие страницы','notice'=>'Уведомление закрыто','essential'=>'Только необходимые','analytics'=>'Статистика разрешена','revoke'=>'Отзыв аналитики','sent'=>'Передано почте','failed'=>'Ошибка почты','unset'=>'Нет отметки'];
+    $labels=CLICKS+['settings'=>'Настроить cookie','save_on'=>'Сохранено со статистикой','save_off'=>'Сохранено без статистики','view'=>'Открытие страницы','notice'=>'Уведомление закрыто','decline'=>'Отказаться','essential'=>'Только необходимые','analytics'=>'Статистика разрешена','revoke'=>'Отзыв аналитики','sent'=>'Передано почте','failed'=>'Ошибка почты','unset'=>'Нет отметки'];
     $cols=$mode?['Время','Событие','Браузер','Код открытия','Редакция']:['Получена','Телефон','Цель / объект','Согласие','Политика','Браузер','Cookie','Редакция','Код открытия','Письмо'];
     echo '<div style="overflow:auto"><table class="widefat striped"><thead><tr>';
     foreach ($cols as $c) echo '<th>'.esc_html($c).'</th>';

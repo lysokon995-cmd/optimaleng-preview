@@ -317,7 +317,8 @@
         const sheet = section.closest('.edition > section, #stoimost');
         const top = layoutTop(section);
         if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-        const inset = top < scrollY ? byId('top').offsetHeight : 0;
+        const adminOffset = parseFloat(getComputedStyle(header).top) || 0;
+        const inset = adminOffset + (top < scrollY ? header.offsetHeight : 0);
         goToPosition(section.id === 'top' ? 0 : top - inset - (section === sheet ? 0 : 16));
         if (section.id === 'documents') section.focus({preventScroll:true});
       }
@@ -477,7 +478,7 @@
     measureSheets();
   }
 
-  // Small reversals from a trackpad or touch scroll should not toggle the header.
+  // Respond immediately to a deliberate wheel or touch reversal.
   let lastScroll = Math.max(0, scrollY);
   let direction = 0;
   let distance = 0;
@@ -497,7 +498,7 @@
       distance = 0;
     }
     distance += Math.abs(delta);
-    if (distance >= (direction > 0 ? 64 : 48)) header.toggleAttribute('data-withdrawn', direction > 0);
+    if (distance >= (direction > 0 ? 12 : 4)) header.toggleAttribute('data-withdrawn', direction > 0);
   }, { passive: true });
 
 
