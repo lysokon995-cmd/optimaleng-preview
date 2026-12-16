@@ -155,7 +155,7 @@
       if (pending.link.contains(hit)) pending.link.click();
     });
   },true);
-  const titles = {"privacy": "Политика конфиденциальности", "consent": "Согласие на обработку персональных данных", "cookies": "Настройки cookie"};
+  const titles = {"privacy": "Политика конфиденциальности", "consent": "Согласие на обработку персональных данных", "cookies": byId("doc-title").textContent.trim() || "Настройки cookie"};
 
   function showContext() {
     document.querySelectorAll('[data-goal]').forEach((card) => {
