@@ -61,6 +61,7 @@ foreach($by as &$row) {
 }
 unset($row);
 foreach($by as $id=>$row) foreach($row['children']??[] as $child) if(($by[$child]['parent']??null)!==$id) WP_CLI::error('Invalid child '.$child);
+$settings["customCss"]=str_replace("[data-concept] .site-view ",".site-view[data-concept] ",$settings["customCss"]);
 $css=file_get_contents(__DIR__.'/native.css');
 $settings['customCss'].="\n".str_replace('LOGO_SRC',esc_url_raw($logo),$css);
 $up=wp_get_upload_dir()['basedir'].'/optimaleng-bricks/';
