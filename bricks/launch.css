@@ -25,3 +25,13 @@
 .site-view .brxe-button { letter-spacing:normal; }
 .site-view .cover-actions .brxe-button.op-has-arrow::after { margin-inline-start:0; width:1.05em; }
 .site-view .footer-contact .brxe-button.footer-office { color:#eff2e9; font:400 .92rem/1.45 var(--ui); }
+
+.site-view .details-group .accordion-title-wrapper { flex-flow:row nowrap; gap:12px; padding:.65em 0; text-align:left; border-bottom:0; }
+.site-view .details-group .accordion-title-wrapper::after { margin-left:auto; flex-shrink:0; }
+.site-view .details-group .accordion-content-wrapper { padding:0 0 12px; }
+.site-view .details-group .accordion-content-wrapper .text-button, .site-view .panel .phone, .site-view #lead-form .op-agreement .agreement-link { padding:0; }
+.site-view .details-group .accordion-content-wrapper .text-button { margin-top:12px; }
+.site-view .details-group > .brxe-block { border-bottom:1px solid var(--line); }
+
+.site-view .header nav .brxe-button { display:flex; align-items:center; justify-content:flex-start; }
+.site-view .header .brxe-button.phone { padding:0; }

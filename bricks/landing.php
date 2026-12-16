@@ -102,3 +102,24 @@ add_action('wp_head', static function () {
         echo '<noscript><style>#document-privacy,#document-consent{display:block!important;padding:24px;max-width:850px;margin:auto}</style></noscript>';
     }
 });
+
+// Keep historic bookmarks working when the static home page is retired.
+add_action('template_redirect', static function () {
+    if (is_404() && in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)
+            && wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) === '/index.html') {
+        wp_safe_redirect(home_url('/'), 301);
+        exit;
+    }
+}, 1);
+
+// The landing ships its own WOFF2 files. Skip third-party requests and resource hints.
+add_action('wp', static function () {
+    if (optimaleng_page()) {
+        add_filter('bricks/assets/load_webfonts', '__return_false');
+        add_action('wp_enqueue_scripts', static function () {
+            wp_dequeue_style('bricks-google-fonts');
+            remove_action('wp_head', ['Bricks\\Assets', 'render_google_fonts_preconnect'], 1);
+            remove_action('wp_head', ['Bricks\\Assets', 'render_google_fonts_preconnect']);
+        }, 999);
+    }
+});
