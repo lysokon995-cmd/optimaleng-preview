@@ -14,7 +14,8 @@ add_action('wp_enqueue_scripts', static function () {
         return;
     }
     $uploads = wp_get_upload_dir();
-    $file = '/optimaleng-bricks/behavior.js';
+    $file = get_post_meta(get_queried_object_id(), '_optimaleng_native_nav', true)
+        ? '/optimaleng-bricks/navigation.js' : '/optimaleng-bricks/behavior.js';
     wp_enqueue_script('optimaleng-landing-behavior', $uploads['baseurl'] . $file, [], filemtime($uploads['basedir'] . $file), true);
 }, 30);
 
