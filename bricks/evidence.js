@@ -97,3 +97,34 @@
       choiceButtons.forEach(el=>el.disabled=false);
     }
   }
+
+  // Chrome hit-tests the root snapshot as <html> until the page turn finishes.
+  // Interrupt on movement into the revealed desktop navigation. A stationary
+  // pointer may already be there. Only replay its same-position anchor click.
+  const returningLink = event => {
+    if (document.documentElement.dataset.turn !== 'back' || event.target !== document.documentElement ||
+        event.pointerType !== 'mouse' || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+    return [...document.querySelectorAll('#main-nav a[href^="#"]')].find(link => {
+      const rect=link.getBoundingClientRect();
+      return rect.width && rect.height && event.clientX >= rect.left && event.clientX < rect.right &&
+        event.clientY >= rect.top && event.clientY < rect.bottom;
+    });
+  };
+  window.addEventListener('pointermove', event => {
+    if (event.buttons===0 && returningLink(event)) pageTurn?.skipTransition();
+  }, {capture:true,passive:true});
+  let pendingAnchor;
+  window.addEventListener('pointerdown',event=>{
+    const link=event.button===0 && returningLink(event);
+    pendingAnchor=link && {link,x:event.clientX,y:event.clientY,time:event.timeStamp};
+  },true);
+  window.addEventListener('click',event=>{
+    const pending=pendingAnchor;
+    pendingAnchor=null;
+    if (!pending || event.target!==document.documentElement || event.button!==0 ||
+        event.timeStamp-pending.time>600 || Math.hypot(event.clientX-pending.x,event.clientY-pending.y)>5) return;
+    requestAnimationFrame(()=>{
+      const hit=document.elementFromPoint(event.clientX,event.clientY);
+      if (pending.link.contains(hit)) pending.link.click();
+    });
+  },true);
