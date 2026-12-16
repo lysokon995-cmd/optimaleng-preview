@@ -1,0 +1,27 @@
+/* In Bricks the canvas has no front-end script. Keep all editable layers accessible. */
+.site-view[data-concept="architecture"] { display:block; }
+.bricks-draggable-root .site-view .header { position:relative; }
+.bricks-draggable-root .site-view :is(.edition > section, #stoimost, .conversion > #faq) {
+  animation:none !important; translate:none !important; transform:none !important;
+}
+.bricks-draggable-root .site-view .case-illustration img { grid-area:auto; opacity:1; scale:1; }
+.bricks-draggable-root .site-view .case-illustration { gap:12px; }
+.bricks-draggable-root [data-op-tag="template"], .bricks-draggable-root [data-op-tag="dialog"],
+.bricks-draggable-root #cookie-banner, .bricks-draggable-root #cookie-options {
+  display:block !important; position:relative; inset:auto; width:100%; max-height:none; padding:18px;
+  color:#213537; background:white;
+}
+.bricks-draggable-root [data-op-tag="template"]::before, .bricks-draggable-root [data-op-tag="dialog"]::before {
+  content:attr(id); display:block; font-weight:600;
+}
+.bricks-draggable-root .site-view .arch-scene { pointer-events:auto; }
+.bricks-draggable-root .site-view .cover::before { pointer-events:none; }
+.site-view #lead-form .op-agreement .options-wrapper { list-style:none; margin:0; padding:0; }
+.site-view #lead-form .op-agreement li { display:flex; align-items:flex-start; gap:10px; }
+.site-view #lead-form .op-agreement input[type="checkbox"] { flex-shrink:0; }
+.site-view #lead-form .op-agreement .agreement-link { line-height:1.4; height:auto; white-space:normal; }
+.site-view .cookie-buttons [data-cookie] { color:var(--green); background:var(--white); border:1px solid var(--green); }
+.site-view .cookie-buttons [data-cookie]:hover { background:var(--green); color:white; }
+.site-view .brxe-button { letter-spacing:normal; }
+.site-view .cover-actions .brxe-button.op-has-arrow::after { margin-inline-start:0; width:1.05em; }
+.site-view .footer-contact .brxe-button.footer-office { color:#eff2e9; font:400 .92rem/1.45 var(--ui); }
