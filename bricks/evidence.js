@@ -6,7 +6,11 @@
   const lead = byId('lead-form');
   if (lead && cfg.ref) {
     lead.classList.add('ym-hide-content');
-    lead.addEventListener('formdata', ({formData}) => {
+    document.addEventListener('bricks/form/submit', ({detail}) => {
+      if (detail?.elementId!==lead.dataset.elementId || !detail.formData) return;
+      const formData=detail.formData;
+      formData.set('referrer',location.origin+'/');
+      formData.set('urlParams','{}');
       formData.set('op_version',cfg.version);
       formData.set('op_ref',cfg.ref);
       formData.set('op_proof',cfg.nonce);
@@ -19,7 +23,7 @@
     if (localStorage.getItem(stopKey)) cookieChoice='essential';
   } catch {}
   const stopTracking = () => {
-    if (window.ym && cfg.counter) window.ym(cfg.counter,'destruct');
+    if (started && window.ym && cfg.counter) window.ym(cfg.counter,'destruct');
     for (const name of document.cookie.split(';').map(pair=>pair.split('=')[0].trim())) {
       if (!/^_ym_[a-z0-9_]+$/i.test(name)) continue;
       for (const suffix of ['', '; Domain='+location.hostname]) {
@@ -65,7 +69,7 @@
     if (value==='essential') {
       cookieChoice=value;
       try {localStorage.setItem(stopKey,'1');} catch {}
-      if (previous==='analytics') stopTracking();
+      if (previous==='analytics' && started) stopTracking();
     }
     choiceButtons.forEach(el=>el.disabled=true);
     const controller=new AbortController();

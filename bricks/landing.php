@@ -126,7 +126,7 @@ add_filter('pre_get_document_title', static function ($title) {
     }
     $settings = get_post_meta(get_queried_object_id(), '_bricks_page_settings', true);
     return esc_html($settings['documentTitle'] ?? $title);
-}, 5);
+}, 99);
 add_action('wp_head', static function () {
     if (optimaleng_page()) {
         echo '<noscript><style>#document-privacy,#document-consent{display:block!important;padding:24px;max-width:850px;margin:auto}</style></noscript>';

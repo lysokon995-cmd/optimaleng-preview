@@ -63,7 +63,7 @@ function record($event, $ref) {
 function choice() {
     $raw = $_COOKIE[PREF] ?? '';
     if (!is_string($raw)) return '';
-    if ($raw === 'essential') return 'essential';
+    if ($raw === 'essential' || ($raw === 'notice' && !counter())) return 'essential';
     if (!counter() || !preg_match('/^([0-9]{10})\.([a-f0-9]{64})$/D',$raw,$m)) return '';
     $mac = hash_hmac('sha256',revision().':'.$m[1],wp_salt('auth'));
     return (int)$m[1] > time() && hash_equals($mac,$m[2]) ? 'analytics' : '';
@@ -97,9 +97,9 @@ function save_choice() {
         || !in_array($value,['analytics','essential'],true) || ($value==='analytics' && !counter())
         || ($_SERVER['HTTP_ORIGIN'] ?? '') !== untrailingslashit(home_url())
         || !check_ajax_referer('optimal_choice:'.$ref.':'.revision(),'nonce',false)) wp_send_json_error(null,403);
-    if (!\Optimaleng\Guard\allowed('choices',$_SERVER['REMOTE_ADDR'] ?? '',60,60)) wp_send_json_error(null,429);
+    if (!function_exists('Optimaleng\\Guard\\allowed') || !\Optimaleng\Guard\allowed('choices',$_SERVER['REMOTE_ADDR'] ?? '',60,60)) wp_send_json_error(null,429);
     $expires = time()+30*DAY_IN_SECONDS;
-    $pref = $value==='essential' ? $value : $expires.'.'.hash_hmac('sha256',revision().':'.$expires,wp_salt('auth'));
+    $pref = $value==='essential' ? (counter() ? $value : 'notice') : $expires.'.'.hash_hmac('sha256',revision().':'.$expires,wp_salt('auth'));
     $kind = $value==='essential' && choice()==='analytics' ? 'revoke' : $value;
     archive_copy();
     if (!record($kind,$ref)) wp_send_json_error(null,503);
@@ -178,6 +178,14 @@ function admin() {
     $page=max(1,min(100000,absint($_GET['paged'] ?? 1)));
     $mode=isset($_GET['events']);
     $url=admin_url('admin.php?page=optimal-evidence');
+    $version=$_GET['revision'] ?? '';
+    if (is_string($version) && preg_match('/^[0-9a-f]{16}$/D',$version)) {
+        $archive=get_option('optimal_docs_'.$version,[]);
+        echo '<div class="wrap"><h1>Редакция документов '.esc_html($version).'</h1>';
+        foreach ($archive as $item) echo '<p>'.esc_html($item).'</p>';
+        echo '<a href="'.esc_url($url).'">Назад к заявкам</a></div>';
+        return;
+    }
     echo '<div class="wrap"><h1>Заявки и согласия</h1><p><a href="'.esc_url($url).'">Заявки</a> · <a href="'.esc_url($url.'&events=1').'">Посещения и выбор cookie</a></p>';
     echo '<p>Время московское. Отметки фиксируются при получении формы. Код относится к открытию страницы, а не к личности посетителя. Передача письма почтовой службе не подтверждает доставку в ящик.</p>';
     $labels=['view'=>'Открытие страницы','essential'=>'Только необходимые','analytics'=>'Аналитика разрешена','revoke'=>'Отзыв аналитики','sent'=>'Передано почте','failed'=>'Ошибка почты','unset'=>'Не выбрано'];
@@ -203,7 +211,13 @@ function admin() {
             $values=[$date,$v('opttel'),$v('optgol').' / '.$v('optobj'),$v('optcns')==='yes'?'Да':'—',$v('optprv')==='yes'?'Ознакомлен':'—',$v('opbrow')?:$row->browser,$labels[$v('opperm')]??'—',$v('opvers'),$ref,$labels[$status]??'Нет подтверждения'];
         }
         echo '<tr>';
-        foreach ($values as $value) echo '<td style="overflow-wrap:anywhere">'.esc_html($value).'</td>';
+        foreach ($values as $idx=>$value) {
+            $cell=esc_html($value);
+            if ($idx===($mode?4:7) && preg_match('/([a-f0-9]{16})-/', $value, $matches) && get_option('optimal_docs_'.$matches[1])) {
+                $cell='<a href="'.esc_url($url.'&revision='.$matches[1]).'">'.$cell.'</a>';
+            }
+            echo '<td style="overflow-wrap:anywhere">'.$cell.'</td>';
+        }
         echo '</tr>';
     }
     echo '</tbody></table></div><p>';
