@@ -129,6 +129,8 @@ add_filter('pre_get_document_title', static function ($title) {
 }, 99);
 add_action('wp_head', static function () {
     if (optimaleng_page()) {
+        // Keep the underlying navigation clickable during a page-turn snapshot.
+        echo '<style>html[data-turn]::view-transition,html[data-turn]::view-transition-group(*),html[data-turn]::view-transition-image-pair(*),html[data-turn]::view-transition-old(*),html[data-turn]::view-transition-new(*){pointer-events:none}</style>';
         echo '<noscript><style>#document-privacy,#document-consent{display:block!important;padding:24px;max-width:850px;margin:auto}</style></noscript>';
     }
 });
