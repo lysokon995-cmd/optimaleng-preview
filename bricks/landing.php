@@ -4,6 +4,34 @@
  */
 defined('ABSPATH') || exit;
 
+// Yield to an SEO extension without overwriting the editable Bricks defaults.
+function optimaleng_external_seo() {
+    $mode = get_option('optimal_seo_mode','auto');
+    if ($mode === 'external') return true;
+    if ($mode === 'bricks') return false;
+    $plugins = array_merge((array)get_option('active_plugins',[]),array_keys((array)get_site_option('active_sitewide_plugins',[])));
+    foreach ($plugins as $path) {
+        if (preg_match('~^(wordpress-seo(-premium)?|seo-by-rank-math(-pro)?|all-in-one-seo-pack(-pro)?|aioseo-pro|wp-seopress(-pro)?|autodescription|slim-seo|squirrly-seo|smartcrawl-seo|the-seo-framework|sure-rank|surerank|wp-meta-seo|platinum-seo-pack|seopress|seopress-pro)/~i',$path)) return true;
+    }
+    return defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION') || defined('AIOSEO_VERSION')
+        || defined('SEOPRESS_VERSION') || defined('THE_SEO_FRAMEWORK_VERSION') || defined('SLIM_SEO_VER');
+}
+foreach (['bricks/frontend/disable_seo','bricks/frontend/disable_opengraph'] as $hook) {
+    add_filter($hook,static function ($disabled) { return $disabled || optimaleng_external_seo(); },5);
+}
+add_action('admin_init', static function () {
+    register_setting('reading','optimal_seo_mode',['sanitize_callback'=>static function($mode) {
+        return in_array($mode,['bricks','external','auto'],true) ? $mode : 'auto';
+    }]);
+    add_settings_field('optimal_seo_mode','SEO лендинга',static function () {
+        echo '<select name="optimal_seo_mode">';
+        foreach (['auto'=>'Автоматически','external'=>'Внешний SEO-плагин','bricks'=>'Bricks и разметка лендинга'] as $key=>$label) {
+            echo '<option value="'.esc_attr($key).'" '.selected(get_option('optimal_seo_mode','auto'),$key,false).'>'.esc_html($label).'</option>';
+        }
+        echo '</select><p>Сейчас управляет '.(optimaleng_external_seo()?'внешний плагин':'Bricks').'. Для неизвестного плагина выберите внешний режим и проверьте метатеги, Open Graph, карту и микроразметку.</p>';
+    },'reading');
+});
+
 function optimaleng_page() {
     return is_page() && get_post_meta(get_queried_object_id(), '_optimaleng_bricks_review', true)
         && !post_password_required() && !(function_exists('bricks_is_builder') && bricks_is_builder());
@@ -50,7 +78,7 @@ add_filter('bricks/form/validate', static function ($errors, $form) {
 }, 10, 2);
 
 add_action('wp_head', static function () {
-    if (!optimaleng_page()) {
+    if (!optimaleng_page() || optimaleng_external_seo()) {
         return;
     }
     $url = get_permalink();
@@ -88,16 +116,17 @@ add_action('template_redirect', static function () {
 
 // This is a one-page service site. Only publish URL lists with real content.
 add_filter('wp_sitemaps_add_provider', static function ($provider, $name) {
+    if (optimaleng_external_seo()) return $provider;
     return in_array($name, ['users', 'taxonomies'], true) ? false : $provider;
 }, 10, 2);
 
 add_filter('pre_get_document_title', static function ($title) {
-    if (!optimaleng_page()) {
+    if ($title !== '' || optimaleng_external_seo() || !optimaleng_page()) {
         return $title;
     }
     $settings = get_post_meta(get_queried_object_id(), '_bricks_page_settings', true);
     return esc_html($settings['documentTitle'] ?? $title);
-}, 30);
+}, 5);
 add_action('wp_head', static function () {
     if (optimaleng_page()) {
         echo '<noscript><style>#document-privacy,#document-consent{display:block!important;padding:24px;max-width:850px;margin:auto}</style></noscript>';

@@ -9,7 +9,7 @@ $form = new class {
 foreach (get_post_meta(20, '_bricks_page_content_2', true) as $el) {
     if ($el['name']==='form') $form->s = $el['settings'];
 }
-if (($form->s['_cssId'] ?? '') !== 'lead-form' || $form->s['emailToCustom']!=='info@optimalexpert.ru' || $form->s['actions']!==['email']) WP_CLI::error('Form mismatch');
+if (($form->s['_cssId'] ?? '') !== 'lead-form' || $form->s['emailToCustom']!=='info@optimalexpert.ru' || $form->s['actions']!==['save-submission','email']) WP_CLI::error('Form mismatch');
 $valid=['form-field-optgol'=>'court','form-field-optobj'=>'office','form-field-opttel'=>'+7 (900) 000-00-00','form-field-optprv'=>['yes'],'form-field-optcns'=>['yes']];
 foreach (['valid'=>null,'opttel'=>'123','optprv'=>[],'optcns'=>[],'optobj'=>'bad','optgol'=>'bad'] as $key=>$value) {
     $form->f=$valid;
