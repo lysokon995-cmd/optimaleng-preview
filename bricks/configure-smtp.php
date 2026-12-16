@@ -1,0 +1,28 @@
+<?php
+if(!defined('WP_CLI') || !WP_CLI || !current_user_can('manage_options') || home_url()!=='https://optimaleng.ru') exit;
+$address='site@optimaleng.ru';
+$host='mail.hosting.reg.ru';
+$password=trim(fgets(STDIN));
+if(strlen($password)<14) WP_CLI::error('Missing password');
+require_once ABSPATH.'wp-includes/PHPMailer/Exception.php';
+require_once ABSPATH.'wp-includes/PHPMailer/SMTP.php';
+require_once ABSPATH.'wp-includes/PHPMailer/PHPMailer.php';
+$test=new PHPMailer\PHPMailer\PHPMailer(false);
+$test->isSMTP();
+$test->Host=$host;
+$test->Port=465;
+$test->SMTPAuth=true;
+$test->SMTPSecure='ssl';
+$test->Username=$address;
+$test->Password=$password;
+$test->Timeout=12;
+if(!$test->smtpConnect())WP_CLI::error('SMTP login not ready. No settings changed.');
+$test->smtpClose();
+$opt=EasyWPSMTP\Options::init();
+$settings=$opt->get_all_raw();
+$settings['mail']=array_merge($settings['mail']??[],['from_email'=>$address,'from_name'=>'Оптимал','mailer'=>'smtp','return_path'=>true,'from_email_force'=>true,'from_name_force'=>true]);
+$settings['smtp']=['host'=>$host,'port'=>465,'encryption'=>'ssl','autotls'=>true,'auth'=>true,'user'=>$address,'pass'=>$password];
+$opt->set($settings);
+$stored=get_option('easy_wp_smtp')['smtp']['pass']??'';
+if(!$stored || hash_equals($password,$stored) || !hash_equals($password,(new EasyWPSMTP\Options())->get('smtp','pass',false))) WP_CLI::error('Storage check failed');
+WP_CLI::success('SMTP TLS authentication and encrypted storage OK');

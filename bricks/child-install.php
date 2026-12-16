@@ -73,7 +73,7 @@ foreach ($files as $f=>$hash) if(hash_file('sha256',WPMU_PLUGIN_DIR.'/'.$f)!==$h
 if(!copy($path,$backup.'/functions.php') || !file_put_contents($backup.'/page.dat',serialize([$old,$settings]))) WP_CLI::error('Backup failed');
 try {
     if(!mkdir($theme.'/optimaleng',0755)) throw new Exception('Directory');
-    foreach(['landing.php','evidence.php','anti-spam.php','navigation.js'] as $f) {
+    foreach(['landing.php','evidence.php','anti-spam.php','limits.php','navigation.js'] as $f) {
         if (!copy(__DIR__.'/'.$f,$theme.'/optimaleng/'.$f)) throw new Exception('Copy '.$f);
     }
     if (!copy(__DIR__.'/functions.linted.php',$theme.'/functions.opt.php') || !rename($theme.'/functions.opt.php',$path)) throw new Exception('Install');
