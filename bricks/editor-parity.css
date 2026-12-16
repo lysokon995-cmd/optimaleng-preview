@@ -29,7 +29,7 @@
   #docs #cookie-options .cookie-dialog-buttons .button {width:100%;white-space:normal}
   #docs #cookie-options .cookie-break {display:none}
 }
-.site-view #lead-form .form-group > label {font-size:1rem;color:var(--green);line-height:1.58;margin:0 0 7px}
+.site-view #lead-form .form-group > label {font-size:1rem;color:var(--green);line-height:1.57;margin:0 0 7px}
 .site-view #lead-form .options-wrapper li {align-items:center}
 .site-view #lead-form .options-wrapper li :is(.agreement-link,label:not(.op-screen-reader-text)) {
   min-height:42px; margin:0; padding:9px 0; display:flex; align-items:center;
@@ -55,12 +55,6 @@ body.admin-bar .site-view .header#top {top:var(--wp-admin--admin-bar--height,32p
     max-height:calc(100dvh - var(--nav-height,64px) - var(--notice,0px) - var(--wp-admin--admin-bar--height,0px));
   }
 }
-.bricks-draggable-root #docs:has(#cookie-options:is(.is-active-element,:has(.is-active-element))) {
-  position:fixed; inset:0; margin:auto; width:min(calc(100% - 24px),650px);
-  padding:0; height:fit-content; max-height:85dvh; z-index:40;
-  display:grid!important; grid-template-rows:auto minmax(0,1fr); background:var(--white);
-}
-.bricks-draggable-root #docs:has(#cookie-options:is(.is-active-element,:has(.is-active-element))) #doc-text {display:none}
 .bricks-draggable-root #docs #cookie-options {padding:0;background:transparent}
 .bricks-draggable-root #docs #cookie-options .check [data-op-tag="input"][checked]::after {
   content:""; width:7px; height:11px; border:solid currentColor;
@@ -76,11 +70,11 @@ body.admin-bar .site-view .header#top {top:var(--wp-admin--admin-bar--height,32p
 .bricks-draggable-root #docs:is(.is-active-element,:has(.is-active-element))::before {content:none}
 .bricks-draggable-root #docs:is(.is-active-element,:has(.is-active-element)) {
   position:fixed;inset:0;margin:auto;padding:0;z-index:40;
-  display:grid!important;grid-template-rows:auto minmax(0,1fr);height:fit-content;
+  display:grid!important;grid-template-rows:auto minmax(0,1fr);height:fit-content;border:1px solid var(--line);background:var(--white);
   max-height:85dvh;width:min(calc(100% - 24px),650px);
 }
 .bricks-draggable-root #docs #cookie-options:not(.is-active-element):not(:has(.is-active-element)) {display:none!important}
-.bricks-draggable-root #docs .docs-scroll:has(#cookie-options:is(.is-active-element,:has(.is-active-element))) #doc-text {display:none}
+.bricks-draggable-root #docs .docs-scroll:has(#cookie-options.is-active-element,#cookie-options .is-active-element) #doc-text {display:none!important}
 .bricks-draggable-root #docs #cookie-options:is(.is-active-element,:has(.is-active-element)) {display:grid!important;inset:auto}
 .bricks-draggable-root #docs .check [data-op-tag="input"] {display:grid!important}
 .bricks-draggable-root #docs #cookie-options :is(.check,.cookie-option,.cookie-dialog-buttons) {min-height:0}
@@ -95,4 +89,18 @@ body.admin-bar .site-view .header#top {top:var(--wp-admin--admin-bar--height,32p
     gap:0;padding:5px max(18px,5vw) 10px;overflow-y:auto;box-shadow:0 9px 25px #183c3118;border-top:1px solid var(--line);
   }
   .bricks-draggable-root #main-nav:not(.brx-open) .brx-nav-nested-items > li:has(.op-close):not(:has(.is-active-element)):not(.is-active-element) {display:none}
+}
+
+/* Neutral scrim for every native dialog and the mobile navigation. */
+#brx-content dialog::backdrop,
+.site-view .header#top:has(#main-nav.brx-open)::after {
+  background:rgb(0 0 0 / 46%);
+  -webkit-backdrop-filter:grayscale(1) blur(3px);
+  backdrop-filter:grayscale(1) blur(3px);
+}
+#brx-content dialog[open] {background:var(--white)}
+#brx-content dialog :is(#close-doc,#close-office-map,.dialog-actions button):focus:not(:focus-visible) {outline:none}
+#brx-content dialog [data-opt-focus]:focus {outline:none}
+@media(prefers-reduced-transparency:reduce) {
+  #brx-content dialog::backdrop,.site-view .header#top:has(#main-nav.brx-open)::after {backdrop-filter:none;background:#333}
 }

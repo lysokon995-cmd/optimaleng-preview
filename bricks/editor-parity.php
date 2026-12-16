@@ -18,6 +18,10 @@ $nodes['opaamu']['children'][]='opdecl';
 $nodes['opaalk']['settings']['_attributes']=$btn['settings']['_attributes'];
 $nodes['opaamo']['settings']['text']='Всегда включены. Запоминают выбор на 30 дней <br class="cookie-break">и защищают форму от спама в течение 24 часов.';
 $nodes['opaaba']['settings']['text']=str_replace('До заключения','До заключения',$nodes['opaaba']['settings']['text']);
+foreach($nodes as &$node) if(($node['settings']['_cssId']??'')==='doc-title'&&$node['settings']['text']==='Документы'){
+    $node['label']=$node['settings']['text']='Настройки cookie';
+}
+unset($node);
 $ordered=[];
 $visit=function($id)use(&$visit,&$ordered,$nodes){
     if(isset($ordered[$id])||empty($nodes[$id])) throw new Exception('Bad tree '.$id);

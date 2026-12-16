@@ -355,7 +355,12 @@
         dialog.showModal();
       }
       dialog.querySelector('.docs-scroll').scrollTop = 0;
-      byId('close-doc').focus({preventScroll:true});
+      const docFocus = button.matches(':focus-visible') ? byId('close-doc') : byId('doc-title');
+      if (docFocus.id === 'doc-title') {
+        docFocus.tabIndex = -1;
+        docFocus.dataset.optFocus = '';
+      }
+      docFocus.focus({preventScroll:true});
     });
   });
   byId('close-doc').addEventListener('click', () => dialog.close());
