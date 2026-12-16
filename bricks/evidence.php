@@ -102,7 +102,8 @@ function save_choice() {
         || !is_string($value) || !is_string($_POST['nonce'] ?? null)
         || ($_SERVER['HTTP_ORIGIN'] ?? '') !== untrailingslashit(home_url())
         || !check_ajax_referer('optimal_choice:'.$ref.':'.revision(),'nonce',false)) wp_send_json_error(null,403);
-    if (!function_exists('Optimaleng\\Guard\\allowed') || !\Optimaleng\Guard\allowed('choices',$_SERVER['REMOTE_ADDR'] ?? '',60,60)) wp_send_json_error(null,429);
+    $bucket=isset(CLICKS[$value])?'clicks':'choices';
+    if (!function_exists('Optimaleng\\Guard\\allowed') || !\Optimaleng\Guard\allowed($bucket,$_SERVER['REMOTE_ADDR'] ?? '',60,60)) wp_send_json_error(null,429);
     if (isset(CLICKS[$value])) {
         if (choice()!=='analytics') wp_send_json_error(null,403);
         if (!record($value,$ref)) wp_send_json_error(null,503);
@@ -179,6 +180,22 @@ add_action('optimal_cleanup',static function () {
 add_action('admin_menu',static function () {
     add_menu_page('Заявки и согласия','Заявки и согласия','manage_options','optimal-evidence',__NAMESPACE__.'\\admin','dashicons-clipboard',59);
 });
+function option_labels() {
+    $labels=[];
+    foreach ((array)get_post_meta(PAGE,'_bricks_page_content_2',true) as $node) {
+        if ($node['id']!==FORM) continue;
+        foreach ($node['settings']['fields'] as $field) {
+            $key=$field['id']??'';
+            if (!in_array($key,['optgol','optobj'],true)) continue;
+            foreach (preg_split('/\R/',trim($field['options']??'')) as $pair) {
+                $option=explode(':',$pair,2);
+                if (count($option)===2) $labels[$key][trim($option[0])]=trim($option[1]);
+            }
+        }
+    }
+    return $labels;
+}
+
 function admin() {
     global $wpdb;
     if (!current_user_can('manage_options')) return;
@@ -220,6 +237,7 @@ function admin() {
         $params[]=($page-1)*50;
         $rows=$wpdb->get_results($wpdb->prepare("SELECT * FROM $events WHERE ".implode(' AND ',$conditions)." ORDER BY id DESC LIMIT 51 OFFSET %d",$params));
     } elseif (class_exists(Submissions::class) && \Bricks\Database::get_setting('saveFormSubmissions',false)) {
+        $options=option_labels();
         $t=Submissions::get_table_name();
         $rows=$wpdb->get_results($wpdb->prepare("SELECT created_at AS created,form_data,browser FROM $t WHERE form_id=%s AND post_id=%d ORDER BY id DESC LIMIT 51 OFFSET %d",FORM,PAGE,($page-1)*50));
     }
@@ -231,7 +249,7 @@ function admin() {
             $v=static function($key)use($f){return implode(', ',array_filter((array)($f[$key]['value'] ?? ''),'is_scalar'));};
             $ref=$v('oprefe');
             $status=$wpdb->get_var($wpdb->prepare("SELECT event FROM $events WHERE ref=%s AND event IN ('sent','failed') ORDER BY id DESC LIMIT 1",$ref));
-            $values=[$date,$v('opttel'),$v('optgol').' / '.$v('optobj'),$v('optcns')==='yes'?'Да':'—',$v('optprv')==='yes'?'Ознакомлен':'—',$v('opbrow')?:$row->browser,$labels[$v('opperm')]??'—',$v('opvers'),$ref,$labels[$status]??'Нет подтверждения'];
+            $values=[$date,$v('opttel'),($options['optgol'][$v('optgol')]??$v('optgol')).' / '.($options['optobj'][$v('optobj')]??$v('optobj')),$v('optcns')==='yes'?'Да':'—',$v('optprv')==='yes'?'Ознакомлен':'—',$v('opbrow')?:$row->browser,$labels[$v('opperm')]??'—',$v('opvers'),$ref,$labels[$status]??'Нет подтверждения'];
         }
         echo '<tr>';
         foreach ($values as $idx=>$value) {
