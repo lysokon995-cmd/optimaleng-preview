@@ -1,0 +1,24 @@
+/* Cookie actions and native Bricks form controls, shared with the canvas. */
+#cookie-banner .cookie-buttons .button[data-cookie="analytics"] {
+  background:var(--accent);border-color:var(--accent);color:#fff;
+}
+#cookie-banner .cookie-buttons .button[data-doc="cookies"] {
+  background:#fff9ee;border-color:#cfbfaa;color:#233b30;
+}
+#cookie-banner .cookie-buttons .button:is(:hover,:focus-visible,:active) {
+  background:var(--accent-hover);border-color:var(--accent-hover);color:#fff;
+}
+#lead-form.brxe-form .form-group select:not([multiple]) {
+  appearance:none;padding-right:42px;
+  background-image:linear-gradient(45deg,transparent 46%,#283945 47% 69%,transparent 70%),
+    linear-gradient(135deg,transparent 30%,#283945 31% 53%,transparent 54%);
+  background-position:right 20px center,right 13px center;
+  background-size:7px 7px;background-repeat:no-repeat;
+}
+#lead-form.brxe-form .options-wrapper :is(button.agreement-link,label[for]):is(:hover,:focus-visible),
+#lead-form.brxe-form .options-wrapper input[type=checkbox]:checked~:is(button.agreement-link,label) {
+  color:var(--accent)!important;text-decoration:underline;text-underline-offset:.2em;
+}
+@media(forced-colors:active) {
+  #lead-form.brxe-form .form-group select:not([multiple]) {appearance:auto;background-image:none}
+}

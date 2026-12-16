@@ -77,6 +77,7 @@
   }
   const extra = byId('cookie-extra');
   function sendEvent(choice, signal) {
+    if (!cfg.url || !cfg.ref || !cfg.nonce) return Promise.reject(new Error('Missing site configuration'));
     return fetch(cfg.url, {method:'POST', credentials:'same-origin', keepalive:true, signal,
       body:new URLSearchParams({action:'optimal_choice',choice,ref:cfg.ref,nonce:cfg.nonce})});
   }
@@ -157,6 +158,8 @@
   },true);
   const titles = {"privacy": "Политика конфиденциальности", "consent": "Согласие на обработку персональных данных", "cookies": byId("doc-title").textContent.trim() || "Настройки cookie"};
 
+  const context = byId('goal-context');
+  const initialContext = context.textContent;
   function showContext() {
     document.querySelectorAll('[data-goal]').forEach((card) => {
       card.dataset.selected = String(card.dataset.goal === goal.value);
@@ -164,9 +167,9 @@
     document.querySelectorAll('[data-object]').forEach((card) => {
       card.dataset.selected = String(card.dataset.object === object.value);
     });
-    byId('goal-context').textContent = goal.value
+    context.textContent = goal.value
       ? 'Цель выбрана: ' + goal.selectedOptions[0].textContent + '. Теперь выберите объект.'
-      : 'Выберите объект, чтобы перейти к расчёту.';
+      : initialContext;
   }
 
   function onEdit() { showContext(); }
@@ -511,6 +514,9 @@
   const slides = Array.from(cases.querySelectorAll('.case'));
   const controls = document.querySelector('.case-controls');
   const counter = controls.querySelector('.case-position');
+  // Keep the Bricks caption, including any owner-supplied prefix, punctuation or suffix.
+  const positionText = counter.textContent.trim();
+  const positionParts = /^(.*?)([0-9]+)([^0-9]+)([0-9]+)(.*)$/s.exec(positionText);
   const caseButtons = controls.querySelectorAll('[data-step]');
   let active = 0;
   const casePhotos = document.querySelectorAll('.case-illustration img');
@@ -525,7 +531,9 @@
       slide.inert = !current;
       slide.setAttribute('aria-hidden', String(!current));
     });
-    counter.textContent = 'Кейс ' + (active + 1) + ' из ' + slides.length;
+    counter.textContent = positionParts
+      ? positionParts[1] + (active + 1) + positionParts[3] + slides.length + positionParts[5]
+      : (positionText + ' ' + (active + 1) + ' / ' + slides.length).trim();
     controls.style.setProperty('--progress', (active + 1) / slides.length);
 
   }
@@ -561,13 +569,18 @@
   const reading = byId('case-reading');
   const readingBody = byId('case-reading-body');
   const readingContent = reading.querySelector('.case-modal-content');
+  const caseHeading = byId('case-reading-title');
+  const headingPattern = caseHeading.textContent.trim();
   let caseTrigger = null;
   byId('case-list').addEventListener('click', event => {
     const trigger = event.target.closest('[data-case-open]');
     if (!trigger) return;
 
     const card = trigger.closest('.case');
-    byId('case-reading-title').textContent = card.querySelector('h3').textContent;
+    const caseTitle = card.querySelector('h3').textContent;
+    caseHeading.textContent = headingPattern && headingPattern !== 'Подробности оценки'
+      ? (headingPattern.includes('%title%') ? headingPattern.replace('%title%', () => caseTitle) : headingPattern + ' — ' + caseTitle)
+      : caseTitle;
     const outline = card.querySelector('template').content.cloneNode(true);
     const result = document.createElement('div');
     const term = document.createElement('dt');
