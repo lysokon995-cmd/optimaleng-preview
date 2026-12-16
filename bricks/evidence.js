@@ -1,8 +1,6 @@
   const cfg = window.optimalConfig || {};
   let cookieChoice = cfg.choice || '';
   const choiceButtons = [...document.querySelectorAll('[data-cookie]')];
-  const accept = banner.querySelector('[data-cookie="analytics"]');
-  const decline = banner.querySelector('[data-cookie="essential"]');
   const lead = byId('lead-form');
   if (lead && cfg.ref) {
     lead.classList.add('ym-hide-content');
@@ -17,71 +15,18 @@
       formData.set('referrer_url',location.origin+'/');
     });
   }
-  const stopKey = 'optimaleng-stop';
-  try {
-    localStorage.removeItem('optimaleng-cookie-v2');
-    if (localStorage.getItem(stopKey)) cookieChoice='essential';
-  } catch {}
-  const stopTracking = () => {
-    if (started && window.ym && cfg.counter) window.ym(cfg.counter,'destruct');
-    for (const name of document.cookie.split(';').map(pair=>pair.split('=')[0].trim())) {
-      if (!/^_ym_[a-z0-9_]+$/i.test(name)) continue;
-      for (const suffix of ['', '; Domain='+location.hostname]) {
-        document.cookie = name+'=; Path=/; Max-Age=0; Secure'+suffix;
-      }
-    }
-  };
-  let started=false;
-  const track = () => {
-    if (!cfg.counter || cookieChoice!=='analytics' || started || window.ym ||
-        document.querySelector('script[src*="mc.yandex."]')) return;
-    started=true;
-    const ym=window.ym=function(){(ym.a=ym.a||[]).push(arguments);};
-    ym.l=Date.now();
-    const tag=document.createElement('script');
-    tag.src='https://mc.yandex.ru/metrika/tag.js';
-    tag.referrerPolicy='no-referrer';
-    tag.async=true;
-    document.head.append(tag);
-    ym(cfg.counter,'init',{defer:true,webvisor:false,clickmap:false,trackLinks:false,trackHash:false,accurateTrackBounce:false,sendTitle:false});
-    ym(cfg.counter,'hit',location.origin+'/',{referer:''});
-  };
-  document.addEventListener('bricks/form/success',event=>{
-    if (started && cookieChoice==='analytics' && event.detail?.elementId==='opaaio')
-      window.ym?.(cfg.counter,'reachGoal','lead_sent');
-  });
-  window.addEventListener('storage',event=>{
-    if (event.key===stopKey && event.newValue && cookieChoice==='analytics') {
-      cookieChoice='essential';
-      stopTracking();
-      location.reload();
-    }
-  });
   if (!cfg.counter) {
-    accept.hidden=true;
-    decline.textContent='Понятно';
-    cookieExtra.disabled=true;
-    byId('analytics-note').textContent='Счётчик не подключён. Данные в Яндекс.Метрику не передаются.';
+    byId('analytics-note').textContent='Счётчик Яндекс.Метрики сейчас не подключён. Данные в него не передаются.';
   }
-  track();
-  async function rememberChoice(value) {
-    const previous=cookieChoice;
-    if (value==='essential') {
-      cookieChoice=value;
-      try {localStorage.setItem(stopKey,'1');} catch {}
-      if (previous==='analytics' && started) stopTracking();
-    }
+  async function rememberChoice() {
     choiceButtons.forEach(el=>el.disabled=true);
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),8000);
     try {
       const response=await fetch(cfg.url,{method:'POST',credentials:'same-origin',signal:controller.signal,
-        body:new URLSearchParams({action:'optimal_choice',choice:value,ref:cfg.ref,nonce:cfg.nonce})});
+        body:new URLSearchParams({action:'optimal_choice',choice:"notice",ref:cfg.ref,nonce:cfg.nonce})});
       if (!response.ok || !(await response.json()).success) throw Error('save');
-      cookieChoice=value;
-      try {localStorage.removeItem(stopKey);} catch {}
-      if (previous==='analytics' && value!=='analytics') location.reload();
-      else track();
+      cookieChoice='notice';
       return true;
     } catch {
       const parent=dialog.open?cookieOptions:banner.querySelector('.cookie-explainer');

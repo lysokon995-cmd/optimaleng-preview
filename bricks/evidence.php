@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Optimaleng — журнал заявок и настроек cookie
- * Version: 1.0
+ * Version: 1.1
  */
 namespace Optimaleng\Evidence;
 defined('ABSPATH') || exit;
@@ -61,12 +61,7 @@ function record($event, $ref) {
 }
 
 function choice() {
-    $raw = $_COOKIE[PREF] ?? '';
-    if (!is_string($raw)) return '';
-    if ($raw === 'essential' || ($raw === 'notice' && !counter())) return 'essential';
-    if (!counter() || !preg_match('/^([0-9]{10})\.([a-f0-9]{64})$/D',$raw,$m)) return '';
-    $mac = hash_hmac('sha256',revision().':'.$m[1],wp_salt('auth'));
-    return (int)$m[1] > time() && hash_equals($mac,$m[2]) ? 'analytics' : '';
+    return ($_COOKIE[PREF] ?? '') === 'seen-'.revision() ? 'notice' : '';
 }
 
 function event_ref() {
@@ -84,23 +79,33 @@ add_action('template_redirect', static function () {
 },20);
 
 add_action('wp_enqueue_scripts',static function () {
-    if (!wp_script_is('optimaleng-landing-behavior','enqueued') || get_queried_object_id()!==PAGE) return;
+    if (is_admin() || is_preview() || is_customize_preview() || is_404()
+        || (function_exists('bricks_is_builder') && bricks_is_builder())) return;
+    $landing=wp_script_is('optimaleng-landing-behavior','enqueued') && get_queried_object_id()===PAGE;
+    if (!$landing && !counter()) return;
     $cfg = ['url'=>admin_url('admin-ajax.php'), 'ref'=>event_ref(), 'choice'=>choice(),
         'counter'=>counter(),'version'=>revision(),'nonce'=>wp_create_nonce('optimal_choice:'.event_ref().':'.revision())];
-    wp_add_inline_script('optimaleng-landing-behavior','window.optimalConfig='.wp_json_encode($cfg, JSON_HEX_TAG).';','before');
+    if (!$landing) $cfg=['counter'=>counter()];
+    $init='window.optimalConfig='.wp_json_encode($cfg, JSON_HEX_TAG).';';
+    if (counter()) {
+        $src=wp_get_upload_dir()['baseurl'].'/optimaleng-bricks/metrika.js';
+        wp_enqueue_script('optimaleng-metrika',$src,[],'1.0',true);
+        wp_add_inline_script('optimaleng-metrika',$init,'before');
+    }
+    if ($landing) wp_add_inline_script('optimaleng-landing-behavior',$init,'before');
 },40);
 
 function save_choice() {
     $ref = $_POST['ref'] ?? '';
     $value = $_POST['choice'] ?? '';
     if (($_SERVER['REQUEST_METHOD'] ?? '')!=='POST' || !is_string($ref) || !preg_match('/^[a-f0-9]{20}$/D',$ref)
-        || !in_array($value,['analytics','essential'],true) || ($value==='analytics' && !counter())
+        || $value!=='notice'
         || ($_SERVER['HTTP_ORIGIN'] ?? '') !== untrailingslashit(home_url())
         || !check_ajax_referer('optimal_choice:'.$ref.':'.revision(),'nonce',false)) wp_send_json_error(null,403);
     if (!function_exists('Optimaleng\\Guard\\allowed') || !\Optimaleng\Guard\allowed('choices',$_SERVER['REMOTE_ADDR'] ?? '',60,60)) wp_send_json_error(null,429);
     $expires = time()+30*DAY_IN_SECONDS;
-    $pref = $value==='essential' ? (counter() ? $value : 'notice') : $expires.'.'.hash_hmac('sha256',revision().':'.$expires,wp_salt('auth'));
-    $kind = $value==='essential' && choice()==='analytics' ? 'revoke' : $value;
+    $pref = 'seen-'.revision();
+    $kind = 'notice';
     archive_copy();
     if (!record($kind,$ref)) wp_send_json_error(null,503);
     setcookie(PREF,$pref,['expires'=>$expires,'path'=>'/','secure'=>true,'httponly'=>true,'samesite'=>'Lax']);
@@ -186,9 +191,9 @@ function admin() {
         echo '<a href="'.esc_url($url).'">Назад к заявкам</a></div>';
         return;
     }
-    echo '<div class="wrap"><h1>Заявки и согласия</h1><p><a href="'.esc_url($url).'">Заявки</a> · <a href="'.esc_url($url.'&events=1').'">Посещения и выбор cookie</a></p>';
+    echo '<div class="wrap"><h1>Заявки и согласия</h1><p><a href="'.esc_url($url).'">Заявки</a> · <a href="'.esc_url($url.'&events=1').'">Посещения и уведомления cookie</a></p>';
     echo '<p>Время московское. Отметки фиксируются при получении формы. Код относится к открытию страницы, а не к личности посетителя. Передача письма почтовой службе не подтверждает доставку в ящик.</p>';
-    $labels=['view'=>'Открытие страницы','essential'=>'Только необходимые','analytics'=>'Аналитика разрешена','revoke'=>'Отзыв аналитики','sent'=>'Передано почте','failed'=>'Ошибка почты','unset'=>'Не выбрано'];
+    $labels=['view'=>'Открытие страницы','notice'=>'Уведомление закрыто','essential'=>'Только необходимые','analytics'=>'Аналитика разрешена','revoke'=>'Отзыв аналитики','sent'=>'Передано почте','failed'=>'Ошибка почты','unset'=>'Нет отметки'];
     $cols=$mode?['Время','Событие','Браузер','Код открытия','Редакция и счётчик']:['Получена','Телефон','Цель / объект','Согласие','Политика','Браузер','Cookie','Редакция','Код открытия','Письмо'];
     echo '<div style="overflow:auto"><table class="widefat striped"><thead><tr>';
     foreach ($cols as $c) echo '<th>'.esc_html($c).'</th>';
@@ -226,7 +231,7 @@ function admin() {
     if (count($rows)>50) echo '<a href="'.esc_url($url.'&paged='.($page+1)).'">Дальше</a>';
     echo '</p><details><summary>Настройки Яндекс.Метрики</summary><form method="post" action="options.php">';
     settings_fields('optimal_options');
-    echo '<label>Номер счётчика <input type="text" name="optimal_counter" pattern="[1-9][0-9]{0,11}" value="'.esc_attr(counter()?:'').'"></label><p>Пустое поле отключает счётчик. Запуск после выбора аналитики. Цель успешной заявки — lead_sent.</p>';
+    echo '<label>Номер счётчика <input type="text" name="optimal_counter" pattern="[1-9][0-9]{0,11}" value="'.esc_attr(counter()?:'').'"></label><p>Пустое поле отключает счётчик. После сохранения номера счётчик запускается автоматически на публичных страницах при их открытии. До подключения проверьте правовое основание обработки. Цель успешной заявки — lead_sent.</p>';
     submit_button();
     echo '</form></details></div>';
 }
