@@ -15,18 +15,40 @@
       formData.set('referrer_url',location.origin+'/');
     });
   }
-  if (!cfg.counter) {
-    byId('analytics-note').textContent='Счётчик Яндекс.Метрики сейчас не подключён. Данные в него не передаются.';
+  const extra = byId('cookie-extra');
+  function sendEvent(choice, signal) {
+    return fetch(cfg.url, {method:'POST', credentials:'same-origin', keepalive:true, signal,
+      body:new URLSearchParams({action:'optimal_choice',choice,ref:cfg.ref,nonce:cfg.nonce})});
   }
-  async function rememberChoice() {
+  function logClick(key) {
+    if (cookieChoice === 'analytics') sendEvent(key).catch(()=>{});
+  }
+  const actions = [
+    ['[data-goal]', 'goal'], ['[data-object]', 'object'], ['[data-case-open]', 'case'],
+    ['a[href^="tel:"]','call'], ['a[href^="mailto:"]','email'],
+    ['[data-doc="privacy"]','privacy'], ['[data-doc="consent"]','consent'],
+    ['#load-office-map,#expand-office-map,.map-actions a','map'],
+    ['#lead-form [type="submit"]','submit'], ['a[href="#zayavka"]','cta'],
+    ['#main-nav a','nav'], ['#faq .accordion-title-wrapper','faq']
+  ];
+  document.addEventListener('click',event=>{
+    if (!event.isTrusted || cookieChoice !== 'analytics') return;
+    const action=actions.find(([selector])=>event.target.closest?.(selector));
+    if(action) logClick(action[1]);
+  },true);
+  lead?.addEventListener('change',({target})=>{
+    const id=target.name?.replace('[]','');
+    const field={'form-field-optprv':'priv','form-field-optcns':'cns'}[id];
+    if(field) logClick((target.checked?'check_':'uncheck_')+field);
+  });
+  async function rememberChoice(action) {
     choiceButtons.forEach(el=>el.disabled=true);
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),8000);
     try {
-      const response=await fetch(cfg.url,{method:'POST',credentials:'same-origin',signal:controller.signal,
-        body:new URLSearchParams({action:'optimal_choice',choice:"notice",ref:cfg.ref,nonce:cfg.nonce})});
+      const response=await sendEvent(action,controller.signal);
       if (!response.ok || !(await response.json()).success) throw Error('save');
-      cookieChoice='notice';
+      cookieChoice=['analytics','save_on'].includes(action)?'analytics':'essential';
       return true;
     } catch {
       const parent=dialog.open?cookieOptions:banner.querySelector('.cookie-explainer');

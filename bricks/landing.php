@@ -41,10 +41,8 @@ add_action('wp_enqueue_scripts', static function () {
     if (!optimaleng_page()) {
         return;
     }
-    $uploads = wp_get_upload_dir();
-    $file = get_post_meta(get_queried_object_id(), '_optimaleng_native_nav', true)
-        ? '/optimaleng-bricks/navigation.js' : '/optimaleng-bricks/behavior.js';
-    wp_enqueue_script('optimaleng-landing-behavior', $uploads['baseurl'] . $file, [], filemtime($uploads['basedir'] . $file), true);
+    $file='/optimaleng/navigation.js';
+    wp_enqueue_script('optimaleng-landing-behavior',get_stylesheet_directory_uri().$file,[],filemtime(get_stylesheet_directory().$file),true);
 }, 30);
 
 add_filter('bricks/form/validate', static function ($errors, $form) {

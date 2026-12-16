@@ -1,0 +1,15 @@
+#cookie-banner .cookie-buttons {flex:0 0 auto;gap:8px}
+#cookie-options .cookie-dialog-buttons {flex-wrap:wrap;gap:8px}
+#cookie-options .check label {cursor:pointer}
+#cookie-options .check input {flex:0 0 20px;width:20px;height:20px;accent-color:var(--accent)}
+#cookie-options .check {align-items:center}
+#cookie-banner .cookie-explainer {min-width:0}
+@media(max-width:900px){
+ #cookie-banner .cookie-row {display:grid;gap:6px}
+ #cookie-banner .cookie-buttons {gap:5px}
+ #cookie-banner .cookie-buttons .button {padding-inline:10px;font-size:14px}
+}
+@media(max-width:500px){
+ #cookie-banner .cookie-buttons {display:grid;grid-template-columns:1fr 1.25fr 1.15fr;width:100%}
+ #cookie-banner .cookie-buttons .button {padding-inline:1px;font-size:clamp(12px,3.55vw,15px);min-width:0}
+}
